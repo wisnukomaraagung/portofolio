@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --accent: #111;
+    --accent2: #555;
+    --bg: #fafafa;
+    --card: #fff;
+    --border: rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--accent); line-height: 1.6; }
+  
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,250,250,0.9); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 48px; height: 60px;
+  }
+  .nav-logo { font-weight: 600; font-size: 16px; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { font-size: 14px; color: var(--accent2); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    padding: 96px 48px 80px;
+    max-width: 720px;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent2);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 4px 12px; margin-bottom: 24px;
+  }
+  .hero-tag::before { content: '●'; color: #22c55e; font-size: 8px; }
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 700; letter-spacing: -2px; line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  h1 span { color: var(--accent2); }
+  .hero-desc { font-size: 17px; color: var(--accent2); margin-bottom: 36px; max-width: 480px; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: #111; color: #fff; border: none;
+    padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.8; }
+  .btn-secondary {
+    background: transparent; color: var(--accent); border: 1px solid var(--border);
+    padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(0,0,0,0.04); }
+
+  /* STATS */
+  .stats {
+    display: flex; gap: 48px;
+    padding: 0 48px 80px; border-bottom: 1px solid var(--border);
+  }
+  .stat-num { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+  .stat-label { font-size: 13px; color: var(--accent2); margin-top: 2px; }
+
+  /* SECTION */
+  section { padding: 72px 48px; }
+  section + section { border-top: 1px solid var(--border); }
+  .section-eyebrow { font-size: 12px; color: var(--accent2); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px; }
+  .section-title { font-size: 28px; font-weight: 700; letter-spacing: -1px; margin-bottom: 40px; }
+
+  /* SKILLS */
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px; font-size: 13px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .skill-pill:hover { border-color: #aaa; transform: translateY(-1px); }
+  .skill-dot { width: 6px; height: 6px; border-radius: 50%; background: #111; }
+
+  /* PROJECTS */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+  .project-card:hover { border-color: #999; transform: translateY(-2px); }
+  .project-icon {
+    width: 40px; height: 40px; background: #f0f0f0; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 16px;
+  }
+  .project-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .project-desc { font-size: 13px; color: var(--accent2); line-height: 1.6; margin-bottom: 16px; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .project-tag {
+    font-size: 11px; background: #f3f3f3; color: #555;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .project-link {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--accent2); text-decoration: none;
+    margin-top: 16px; transition: color 0.2s;
+  }
+  .project-link:hover { color: #111; }
+
+  /* EXPERIENCE */
+  .exp-list { display: flex; flex-direction: column; gap: 0; }
+  .exp-item {
+    display: grid; grid-template-columns: 160px 1fr;
+    gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--border);
+  }
+  .exp-item:first-child { border-top: 1px solid var(--border); }
+  .exp-year { font-size: 13px; color: var(--accent2); padding-top: 3px; }
+  .exp-company { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .exp-role { font-size: 13px; color: var(--accent2); margin-bottom: 8px; }
+  .exp-desc { font-size: 13px; color: var(--accent2); line-height: 1.6; }
+
+  /* CONTACT */
+  .contact-box {
+    background: #111; color: #fff; border-radius: 16px;
+    padding: 48px; text-align: center;
+  }
+  .contact-box h2 { font-size: 28px; font-weight: 700; letter-spacing: -1px; margin-bottom: 12px; }
+  .contact-box p { font-size: 15px; color: rgba(255,255,255,0.6); margin-bottom: 28px; }
+  .contact-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .contact-link {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.1); color: #fff;
+    padding: 10px 20px; border-radius: 8px; font-size: 13px;
+    text-decoration: none; transition: background 0.2s; cursor: pointer;
+  }
+  .contact-link:hover { background: rgba(255,255,255,0.18); }
+
+  /* FOOTER */
+  footer {
+    padding: 24px 48px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--accent2);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Alex.dev</div>
+  <div class="nav-links">
+    <a onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Tentang</a>
+    <a onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Proyek</a>
+    <a onclick="document.getElementById('experience').scrollIntoView({behavior:'smooth'})">Pengalaman</a>
+    <a onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Kontak</a>
+  </div>
+</nav>
+
+<div class="hero" id="about">
+  <div class="hero-tag">Open to work · Remote</div>
+  <h1>Web Developer<br><span>& Problem Solver</span></h1>
+  <p class="hero-desc">Halo, saya Alex — seorang full-stack developer yang suka membangun produk digital yang cepat, bersih, dan mudah digunakan.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Lihat Proyek →</button>
+    <button class="btn-secondary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hubungi Saya</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div>
+    <div class="stat-num">3+</div>
+    <div class="stat-label">Tahun Pengalaman</div>
+  </div>
+  <div>
+    <div class="stat-num">20+</div>
+    <div class="stat-label">Proyek Selesai</div>
+  </div>
+  <div>
+    <div class="stat-num">15+</div>
+    <div class="stat-label">Klien Puas</div>
+  </div>
+</div>
+
+<section id="skills">
+  <div class="section-eyebrow">Keahlian</div>
+  <div class="section-title">Tech Stack</div>
+  <div class="skills-grid">
+    <div class="skill-pill"><span class="skill-dot"></span>React.js</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Next.js</div>
+    <div class="skill-pill"><span class="skill-dot"></span>TypeScript</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Node.js</div>
+    <div class="skill-pill"><span class="skill-dot"></span>PostgreSQL</div>
+    <div class="skill-pill"><span class="skill-dot"></span>TailwindCSS</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Python</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Docker</div>
+    <div class="skill-pill"><span class="skill-dot"></span>REST API</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Git & GitHub</div>
+    <div class="skill-pill"><span class="skill-dot"></span>Figma</div>
+    <div class="skill-pill"><span class="skill-dot"></span>AWS</div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-eyebrow">Portofolio</div>
+  <div class="section-title">Proyek Terbaru</div>
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-icon">🛒</div>
+      <div class="project-title">E-Commerce Platform</div>
+      <div class="project-desc">Platform belanja online dengan fitur keranjang, pembayaran, dan dashboard admin real-time.</div>
+      <div class="project-tags">
+        <span class="project-tag">Next.js</span>
+        <span class="project-tag">Stripe</span>
+        <span class="project-tag">PostgreSQL</span>
+      </div>
+      <a class="project-link"><i class="ti ti-external-link"></i> Lihat Demo</a>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">📊</div>
+      <div class="project-title">Analytics Dashboard</div>
+      <div class="project-desc">Dashboard visualisasi data bisnis dengan chart interaktif dan laporan otomatis per minggu.</div>
+      <div class="project-tags">
+        <span class="project-tag">React</span>
+        <span class="project-tag">D3.js</span>
+        <span class="project-tag">Node.js</span>
+      </div>
+      <a class="project-link"><i class="ti ti-external-link"></i> Lihat Demo</a>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">💬</div>
+      <div class="project-title">Chat App</div>
+      <div class="project-desc">Aplikasi chat real-time dengan fitur room, notifikasi, dan dukungan file attachment.</div>
+      <div class="project-tags">
+        <span class="project-tag">Socket.io</span>
+        <span class="project-tag">React</span>
+        <span class="project-tag">MongoDB</span>
+      </div>
+      <a class="project-link"><i class="ti ti-external-link"></i> Lihat Demo</a>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-eyebrow">Perjalanan</div>
+  <div class="section-title">Pengalaman</div>
+  <div class="exp-list">
+    <div class="exp-item">
+      <div class="exp-year">2023 — Sekarang</div>
+      <div>
+        <div class="exp-company">Startup Digital XYZ</div>
+        <div class="exp-role">Full-Stack Developer</div>
+        <div class="exp-desc">Membangun dan memaintain aplikasi web dari nol. Berkolaborasi langsung dengan tim desain dan produk untuk menghasilkan fitur baru setiap sprint.</div>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-year">2022 — 2023</div>
+      <div>
+        <div class="exp-company">Freelance</div>
+        <div class="exp-role">Web Developer</div>
+        <div class="exp-desc">Mengerjakan proyek website dan aplikasi web untuk klien dari berbagai industri — mulai dari UMKM hingga korporat.</div>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-year">2021 — 2022</div>
+      <div>
+        <div class="exp-company">Universitas XYZ</div>
+        <div class="exp-role">S1 Informatika</div>
+        <div class="exp-desc">Lulus dengan predikat cumlaude. Aktif di Unit Kegiatan Mahasiswa bidang teknologi dan kerap memenangkan lomba hackathon.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-box">
+    <h2>Yuk, kerja sama!</h2>
+    <p>Punya proyek menarik? Saya siap membantu mewujudkannya.</p>
+    <div class="contact-links">
+      <a class="contact-link"><i class="ti ti-mail"></i> alex@email.com</a>
+      <a class="contact-link"><i class="ti ti-brand-github"></i> GitHub</a>
+      <a class="contact-link"><i class="ti ti-brand-linkedin"></i> LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Alex · Dibuat dengan ☕ dan kode</span>
+  <span>Bandung, Indonesia</span>
+</footer>
+
+</body>
+</html>
