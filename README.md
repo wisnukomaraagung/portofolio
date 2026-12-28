@@ -22,7 +22,8 @@ portofolio/
 ├── assets/
 │   ├── CV-Wisnu-Komara-Agung.pdf
 │   ├── images/
-│   │   └── profile.jpg
+│   │   ├── profile.jpg
+│   │   └── projects/          ← Screenshot project (lihat README.txt)
 │   └── icons/
 └── README.md
 ```

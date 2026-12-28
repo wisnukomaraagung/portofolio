@@ -304,3 +304,62 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     }
   });
 });
+
+// ── Project screenshots & lightbox ──────────
+const projectImgs = document.querySelectorAll('.project-img');
+const lightbox = document.getElementById('imageLightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxCaption = document.getElementById('lightboxCaption');
+const lightboxClose = document.getElementById('lightboxClose');
+
+function markProjectImageLoaded(img) {
+  img.classList.add('loaded');
+  const thumb = img.closest('.project-thumbnail');
+  if (thumb) thumb.classList.add('has-image');
+}
+
+function openLightbox(src, caption) {
+  if (!lightbox || !lightboxImg) return;
+  lightboxImg.src = src;
+  lightboxImg.alt = caption || 'Project screenshot';
+  if (lightboxCaption) lightboxCaption.textContent = caption || '';
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  if (!lightbox) return;
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+projectImgs.forEach(img => {
+  if (img.complete && img.naturalWidth > 0) {
+    markProjectImageLoaded(img);
+  } else {
+    img.addEventListener('load', () => markProjectImageLoaded(img));
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+    });
+  }
+
+  img.addEventListener('click', () => {
+    if (img.classList.contains('loaded')) {
+      openLightbox(img.currentSrc || img.src, img.alt);
+    }
+  });
+});
+
+if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+if (lightbox) {
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lightbox && lightbox.classList.contains('open')) {
+    closeLightbox();
+  }
+});
