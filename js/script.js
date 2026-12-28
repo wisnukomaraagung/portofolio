@@ -305,27 +305,60 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
-// ── Project screenshots & lightbox ──────────
-const projectImgs = document.querySelectorAll('.project-img');
+// ── Project screenshots slider & lightbox ───
+const PROJECT_IMG_DIR = 'assets/images/projects/';
 const lightbox = document.getElementById('imageLightbox');
 const lightboxImg = document.getElementById('lightboxImg');
 const lightboxCaption = document.getElementById('lightboxCaption');
+const lightboxCounter = document.getElementById('lightboxCounter');
 const lightboxClose = document.getElementById('lightboxClose');
+const lightboxPrev = document.getElementById('lightboxPrev');
+const lightboxNext = document.getElementById('lightboxNext');
 
-function markProjectImageLoaded(img) {
-  img.classList.add('loaded');
-  const thumb = img.closest('.project-thumbnail');
-  if (thumb) thumb.classList.add('has-image');
+let activeGallery = [];
+let activeGalleryCaption = '';
+let activeGalleryIndex = 0;
+
+function resolveProjectImagePath(entry) {
+  const clean = entry.trim();
+  if (!clean) return '';
+  if (clean.includes('/') || clean.startsWith('http')) return clean;
+  return `${PROJECT_IMG_DIR}${clean}`;
 }
 
-function openLightbox(src, caption) {
-  if (!lightbox || !lightboxImg) return;
+function updateLightboxView() {
+  if (!lightboxImg || activeGallery.length === 0) return;
+  const src = activeGallery[activeGalleryIndex];
   lightboxImg.src = src;
-  lightboxImg.alt = caption || 'Project screenshot';
-  if (lightboxCaption) lightboxCaption.textContent = caption || '';
+  lightboxImg.alt = activeGalleryCaption || 'Project screenshot';
+  if (lightboxCaption) lightboxCaption.textContent = activeGalleryCaption || '';
+
+  const hasMultiple = activeGallery.length > 1;
+  if (lightboxCounter) {
+    lightboxCounter.textContent = hasMultiple
+      ? `${activeGalleryIndex + 1} / ${activeGallery.length}`
+      : '';
+    lightboxCounter.style.display = hasMultiple ? 'inline-flex' : 'none';
+  }
+  if (lightboxPrev) lightboxPrev.style.display = hasMultiple ? 'flex' : 'none';
+  if (lightboxNext) lightboxNext.style.display = hasMultiple ? 'flex' : 'none';
+}
+
+function openLightbox(images, startIndex, caption) {
+  if (!lightbox || !images.length) return;
+  activeGallery = images;
+  activeGalleryCaption = caption || '';
+  activeGalleryIndex = startIndex || 0;
+  updateLightboxView();
   lightbox.classList.add('open');
   lightbox.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+}
+
+function stepLightbox(delta) {
+  if (activeGallery.length <= 1) return;
+  activeGalleryIndex = (activeGalleryIndex + delta + activeGallery.length) % activeGallery.length;
+  updateLightboxView();
 }
 
 function closeLightbox() {
@@ -335,31 +368,151 @@ function closeLightbox() {
   document.body.style.overflow = '';
 }
 
-projectImgs.forEach(img => {
-  if (img.complete && img.naturalWidth > 0) {
-    markProjectImageLoaded(img);
-  } else {
-    img.addEventListener('load', () => markProjectImageLoaded(img));
-    img.addEventListener('error', () => {
-      img.style.display = 'none';
+function probeImage(src) {
+  return new Promise(resolve => {
+    const test = new Image();
+    test.onload = () => resolve(src);
+    test.onerror = () => resolve(null);
+    test.src = src;
+  });
+}
+
+function initProjectGallery(thumb) {
+  const img = thumb.querySelector('.project-img');
+  if (!img) return;
+
+  const rawList = thumb.dataset.images || img.getAttribute('src') || '';
+  const candidates = rawList.split(',').map(resolveProjectImagePath).filter(Boolean);
+  if (candidates.length === 0) return;
+
+  const caption = img.alt || 'Project screenshot';
+  let loadedImages = [];
+  let currentIndex = 0;
+  let counterEl = null;
+  let dotButtons = [];
+
+  function setSlide(index) {
+    if (loadedImages.length === 0) return;
+    currentIndex = (index + loadedImages.length) % loadedImages.length;
+    img.classList.remove('loaded');
+    requestAnimationFrame(() => {
+      img.src = loadedImages[currentIndex];
+      img.classList.add('loaded');
+    });
+    if (counterEl) {
+      counterEl.textContent = `${currentIndex + 1} / ${loadedImages.length}`;
+    }
+    dotButtons.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentIndex);
     });
   }
 
-  img.addEventListener('click', () => {
-    if (img.classList.contains('loaded')) {
-      openLightbox(img.currentSrc || img.src, img.alt);
+  function setupSliderControls() {
+    if (loadedImages.length <= 1) return;
+    thumb.classList.add('has-slider');
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'slider-btn slider-prev';
+    prevBtn.setAttribute('aria-label', 'Previous screenshot');
+    prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSlide(currentIndex - 1);
+    });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'slider-btn slider-next';
+    nextBtn.setAttribute('aria-label', 'Next screenshot');
+    nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSlide(currentIndex + 1);
+    });
+
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'slider-dots';
+    dotsWrap.setAttribute('aria-label', 'Screenshot navigation');
+    dotButtons = loadedImages.map((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `slider-dot${i === 0 ? ' active' : ''}`;
+      dot.setAttribute('aria-label', `View screenshot ${i + 1}`);
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSlide(i);
+      });
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    counterEl = document.createElement('div');
+    counterEl.className = 'slider-counter';
+    counterEl.textContent = `1 / ${loadedImages.length}`;
+
+    thumb.appendChild(prevBtn);
+    thumb.appendChild(nextBtn);
+    thumb.appendChild(dotsWrap);
+    thumb.appendChild(counterEl);
+
+    // Swipe support on mobile
+    let touchStartX = 0;
+    thumb.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    thumb.addEventListener('touchend', (e) => {
+      const deltaX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(deltaX) > 40) {
+        setSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  }
+
+  // Probe candidates and keep only images that exist
+  Promise.all(candidates.map(probeImage)).then(results => {
+    loadedImages = results.filter(Boolean);
+    if (loadedImages.length === 0) {
+      img.style.display = 'none';
+      return;
     }
+
+    thumb.classList.add('has-image');
+    img.src = loadedImages[0];
+    img.classList.add('loaded');
+    setupSliderControls();
+
+    img.addEventListener('click', () => {
+      openLightbox(loadedImages, currentIndex, caption);
+    });
   });
-});
+}
+
+document.querySelectorAll('.project-thumbnail').forEach(initProjectGallery);
 
 if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+if (lightboxPrev) lightboxPrev.addEventListener('click', () => stepLightbox(-1));
+if (lightboxNext) lightboxNext.addEventListener('click', () => stepLightbox(1));
 if (lightbox) {
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+
+  // Swipe support in lightbox
+  let lbTouchStartX = 0;
+  lightbox.addEventListener('touchstart', (e) => {
+    lbTouchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  lightbox.addEventListener('touchend', (e) => {
+    const deltaX = e.changedTouches[0].screenX - lbTouchStartX;
+    if (Math.abs(deltaX) > 40) {
+      stepLightbox(deltaX < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && lightbox && lightbox.classList.contains('open')) {
-    closeLightbox();
-  }
+  if (!lightbox || !lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') stepLightbox(-1);
+  if (e.key === 'ArrowRight') stepLightbox(1);
 });
